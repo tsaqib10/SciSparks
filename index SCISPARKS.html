@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SciSparks - Science news from trusted sources</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#141a2e;--mute:#5d657a;--line:#e2e5ee;--spark:#c2410c}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1120;--card:#171c30;--ink:#eef0f7;--mute:#a4abc0;--line:#2a3049;--spark:#fb923c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",sans-serif;line-height:1.55}
+.wrap{max-width:1040px;margin:auto;padding:0 20px}
+header{padding:44px 0 20px}
+h1{margin:0;font-size:2.6rem;letter-spacing:-1px}
+h1 span{color:var(--spark)}
+.sub{color:var(--mute);margin:4px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 22px}
+button,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:7px 16px}
+button{cursor:pointer}
+button[aria-pressed="true"]{background:var(--spark);border-color:var(--spark);color:var(--bg);font-weight:600}
+input{flex:1;min-width:180px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column}
+.tag{color:var(--spark);font-size:.78rem;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+h2{font-size:1.15rem;line-height:1.35;margin:8px 0}
+article p{margin:0 0 14px;color:var(--mute)}
+.meta{margin-top:auto;font-size:.88rem;color:var(--mute)}
+a{color:var(--spark);font-weight:600}
+footer{color:var(--mute);font-size:.88rem;padding:32px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<h1>Sci<span>Sparks</span> &#10022;</h1>
+<p class="sub">Science news from around the world, with a link to every source.</p>
+</header>
+<div class="bar" id="bar"><input id="q" type="search" placeholder="Search stories" aria-label="Search stories"></div>
+<main id="list"></main>
+<footer>Stories collected 23 December 2026. Summaries are written by SciSparks; read the original article for full details.</footer>
+</div>
+<script>
+// To add a story, copy one block below and edit it.
+// c=category, d=date (YYYY-MM-DD), s=source, t=title, x=summary, u=link
+const stories = [
+ {
+  "c": "Space",
+  "d": "2026-12-22",
+  "s": "NASA",
+  "t": "Voyager 1 is sending science data again",
+  "x": "After more than a month without it, the team is receiving instrument data from the distant spacecraft once more.",
+  "u": "https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again"
+ },
+ {
+  "c": "Health",
+  "d": "2026-12-22",
+  "s": "NIH",
+  "t": "Brain cells that help us speak are identified",
+  "x": "The finding could help improve brain-computer interfaces for people who have trouble speaking.",
+  "u": "https://www.nih.gov/our-science/nih-research-matters/key-brain-cells-speech-identified"
+ },
+ {
+  "c": "Space",
+  "d": "2026-12-21",
+  "s": "NASA",
+  "t": "Antarctic balloon season begins",
+  "x": "The first long-duration science balloon of the 2026-2027 campaign has reached float altitude.",
+  "u": "https://nasa.gov/blogs/scientific-balloons/2026/12/21/nasa-launches-first-balloon-of-2026-2027-antarctic-season"
+ },
+ {
+  "c": "Climate",
+  "d": "2026-12-19",
+  "s": "ScienceDaily",
+  "t": "How one eruption could cool Earth for centuries",
+  "x": "Research suggests a large volcanic eruption can set off changes in oceans and glaciers that prolong cold periods.",
+  "u": "https://www.sciencedaily.com/releases/2026/12/261212075405.htm"
+ },
+ {
+  "c": "Health",
+  "d": "2026-12-15",
+  "s": "NIH",
+  "t": "Preterm birth may affect how the cerebellum matures",
+  "x": "Scientists found this part of the brain developed more slowly after birth in preterm babies.",
+  "u": "https://www.nih.gov/our-science/nih-research-matters/preterm-birth-may-alter-important-brain-structure"
+ },
+ {
+  "c": "Health",
+  "d": "2026-12-15",
+  "s": "NIH",
+  "t": "Two 'forever chemicals' linked to aggressive breast cancer",
+  "x": "Women with higher blood levels of PFOA and PFOS had a higher risk of ER-negative breast cancer. This is a link, not proof of cause.",
+  "u": "https://www.nih.gov/our-science/nih-research-matters/two-pfas-chemicals-linked-aggressive-breast-cancer"
+ },
+ {
+  "c": "Climate",
+  "d": "2026-12-14",
+  "s": "WMO",
+  "t": "The large 2026 ozone hole has closed",
+  "x": "It closed abruptly on 5 December. The WMO says this unusual year does not reverse the ozone layer's long-term healing.",
+  "u": "https://wmo.int/media/news/unusually-large-2026-antarctic-ozone-hole-closes"
+ },
+ {
+  "c": "Climate",
+  "d": "2026-12-09",
+  "s": "Phys.org",
+  "t": "Arctic tundra is greener than ever recorded",
+  "x": "Tundra greenness hit a record high in 2026, while winter sea ice reached a satellite-era low.",
+  "u": "https://phys.org/news/2026-12-arctic-tundra-greenness-winter-sea.html"
+ },
+ {
+  "c": "Physics & Tech",
+  "d": "2026-12-09",
+  "s": "ScienceDaily",
+  "t": "A tiny chip turns one color of light into three more",
+  "x": "The design could help quantum computing and precision measurement.",
+  "u": "https://www.sciencedaily.com/releases/2026/12/261208005203.htm"
+ },
+ {
+  "c": "Climate",
+  "d": "2026-12-07",
+  "s": "Phys.org",
+  "t": "Carbon dioxide is rising unusually fast",
+  "x": "Satellites show a much faster rise than the recent average during a strong El Niño.",
+  "u": "https://phys.org/news/2026-12-atmospheric-carbon-dioxide-fast-usual.html"
+ },
+ {
+  "c": "Physics & Tech",
+  "d": "",
+  "s": "Phys.org",
+  "t": "A new way to control nuclear spins in silicon",
+  "x": "The method may help make some quantum computer bits more reliable.",
+  "u": "https://phys.org/news/2026-12-physicists-nuclear-silicon.html"
+ },
+ {
+  "c": "Physics & Tech",
+  "d": "",
+  "s": "Phys.org",
+  "t": "Magnetic swirls reveal hidden flaws in tiny devices",
+  "x": "Physicists can locate defects in memory and sensor components without taking them apart.",
+  "u": "https://phys.org/news/2026-12-tiny-magnetic-whirlwinds-reveal-nanoscale.html"
+ }
+];
+let cat="All";
+const $=id=>document.getElementById(id);
+function el(tag,text,cls){const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e}
+function show(){
+  const q=$("q").value.toLowerCase();
+  const found=stories.filter(a=>(cat==="All"||a.c===cat)&&(a.t+" "+a.x+" "+a.s).toLowerCase().includes(q));
+  $("list").replaceChildren(...found.map(a=>{
+    const card=el("article","");
+    const date=a.d?new Date(a.d+"T00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"December 2026";
+    const link=el("a","Read at "+a.s+" \u2192");link.href=a.u;link.target="_blank";link.rel="noopener";
+    const meta=el("div",date+" \u00b7 ","meta");meta.append(link);
+    card.append(el("span",a.c,"tag"),el("h2",a.t),el("p",a.x),meta);
+    return card;
+  }));
+  if(!found.length)$("list").append(el("p","No stories found."));
+}
+["All",...new Set(stories.map(a=>a.c))].forEach(name=>{
+  const b=el("button",name);b.setAttribute("aria-pressed",name===cat);
+  b.onclick=()=>{cat=name;document.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));show()};
+  $("bar").insertBefore(b,$("q"));
+});
+$("q").oninput=show;
+show();
+</script>
+</body>
+</html>
