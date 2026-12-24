@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="crow.png">
+<title>SciSparks Lab</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--ink:#141a2e;--mute:#5d657a;--line:#e2e5ee;--spark:#c2410c}
+:root[data-theme=dark]{--bg:#0d1120;--card:#171c30;--ink:#eef0f7;--mute:#a4abc0;--line:#2a3049;--spark:#fb923c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,"Segoe UI",sans-serif;line-height:1.55}
+.wrap{max-width:860px;margin:auto;padding:24px 20px 170px}
+a{color:var(--spark);font-weight:600}
+h1{margin:10px 0 0}h1 span{color:var(--spark)}
+nav,.row{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:center}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px;padding:8px 16px;cursor:pointer;transition:transform .2s,background .3s}
+button:hover{transform:translateY(-2px)}button:active{transform:scale(.94)}
+button[aria-pressed=true]{background:var(--spark);border-color:var(--spark);color:var(--bg);font-weight:600}
+:focus-visible{outline:3px solid var(--spark);outline-offset:2px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;animation:up .4s ease both}
+@keyframes up{from{opacity:0;translate:0 18px}}
+svg.stage{display:block;width:100%;max-width:420px;margin:auto}
+input[type=range]{accent-color:var(--spark);flex:1;min-width:160px}
+#buddy{position:fixed;left:14px;right:14px;bottom:14px;display:flex;gap:10px;align-items:flex-end;pointer-events:none;max-width:560px;margin:auto}
+#crow{width:96px;height:96px;flex:none;object-fit:contain}
+.hop{animation:hop .5s ease}
+@keyframes hop{40%{translate:0 -16px}}
+#say{background:var(--card);border:2px solid var(--spark);border-radius:16px 16px 16px 2px;padding:10px 14px;margin:0 0 20px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html">&#8592; Back to news</a>
+<h1>Sci<span>Sparks</span> Lab</h1>
+<p>Pick an experiment, change something, and watch what happens.</p>
+<nav id="tabs"></nav>
+<section id="stage"></section>
+</div>
+<div id="buddy"><div id="crowbox"></div><p id="say" aria-live="polite"></p></div>
+<script>
+const $=id=>document.getElementById(id);
+try{document.documentElement.dataset.theme=JSON.parse(localStorage.getItem("theme"))||(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}catch{}
+
+/* ---------- The crow ---------- */
+// Uses your crow.png if uploaded; otherwise this simple stand-in crow.
+const stand='<svg id="crow" viewBox="0 0 100 100" role="img" aria-label="Crow lab helper"><path d="M18 70L4 84l24-4z" fill="#1f2433"/><ellipse cx="46" cy="62" rx="30" ry="26" fill="#2b3145"/><circle cx="62" cy="36" r="21" fill="#2b3145"/><path d="M79 33l20 8-20 7z" fill="#f59e0b"/><circle cx="68" cy="32" r="6" fill="#fff"/><circle cx="70" cy="32" r="3" fill="#000"/><path d="M28 58q20-6 30 14-22 10-30-14z" fill="#454d68"/><path d="M40 86v10m16-10v10" stroke="#f59e0b" stroke-width="4"/></svg>';
+$("crowbox").innerHTML=stand;
+const logo=new Image();logo.id="crow";logo.alt="SciSparks crow mascot";logo.onload=()=>$("crowbox").replaceChildren(logo);logo.src="crow.png";
+function say(text){
+  if($("say").textContent===text)return;
+  $("say").textContent=text;
+  const c=$("crow");c.classList.remove("hop");c.getBoundingClientRect();c.classList.add("hop");
+}
+function choices(box,list,pick){
+  list.forEach((item,i)=>{
+    const b=document.createElement("button");b.type="button";b.textContent=item.name;b.setAttribute("aria-pressed","false");
+    b.onclick=()=>{box.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));pick(item,i)};
+    box.append(b);
+  });
+}
+
+/* ---------- Experiments: add your own to this list ---------- */
+const experiments=[
+{name:"Magic cabbage juice",
+ hello:"Caw! This purple juice changes colour. Pour something in!",
+ build(s){
+  s.innerHTML='<h2>Is it an acid or a base?</h2><svg class="stage" viewBox="0 0 300 200" role="img" aria-label="Glass of red cabbage juice"><path d="M95 30h110l-12 150h-86z" fill="none" stroke="currentColor" stroke-width="4"/><path id="liq" d="M101 80h98l-8 96h-82z" fill="#7c4dbd" style="transition:fill .9s"/></svg><div class="row" id="c"></div><p>Real life version: soak chopped red cabbage in hot water, with an adult helping.</p>';
+  const list=[{name:"Lemon juice",col:"#e5397a",msg:"Pink! Lemon juice is an acid."},
+   {name:"Vinegar",col:"#d6336c",msg:"Pinkish red! Vinegar is an acid too."},
+   {name:"Plain water",col:"#7c4dbd",msg:"Still purple. Water is about neutral."},
+   {name:"Baking soda water",col:"#3b6fd8",msg:"Blue! Baking soda water is a weak base."},
+   {name:"Soapy water",col:"#2f9e8f",msg:"Blue-green! Many soaps are basic."}];
+  choices($("c"),list,x=>{$("liq").style.fill=x.col;say(x.msg+" Try another!")});
+ }},
+{name:"Swinging pendulum",
+ hello:"Make the string longer or shorter. What happens to the swing?",
+ build(s){
+  s.innerHTML='<h2>What changes the swing time?</h2><svg class="stage" viewBox="0 0 300 220" role="img" aria-label="Swinging pendulum"><path d="M90 10h120" stroke="currentColor" stroke-width="6"/><line id="rod" x1="150" y1="10" stroke="currentColor" stroke-width="2"/><circle id="bob" r="14" fill="#f59e0b"/></svg><div class="row"><label for="len">String length</label><input id="len" type="range" min="0.2" max="2" step="0.1" value="1"><b id="lv"></b></div><div class="row" id="c"></div><p>One full swing takes <b id="t"></b>.</p>';
+  let g=9.8,L=1,start=performance.now();
+  const period=()=>2*Math.PI*Math.sqrt(L/g);
+  const show=()=>{$("lv").textContent=L.toFixed(1)+" m";$("t").textContent=period().toFixed(2)+" seconds"};
+  $("len").oninput=e=>{const n=+e.target.value;say(n>L?"Longer string, slower swing!":"Shorter string, faster swing!");L=n;show()};
+  choices($("c"),[{name:"Earth",g:9.8},{name:"Moon",g:1.6},{name:"Mars",g:3.7}],x=>{g=x.g;show();say(x.name==="Earth"?"Back home on Earth.":"Weaker gravity on "+(x.name==="Moon"?"the Moon":"Mars")+", so it swings more slowly.")});
+  $("c").firstChild.setAttribute("aria-pressed","true");show();
+  (function move(now){
+    if(!$("bob"))return;
+    const a=.5*Math.cos(2*Math.PI*((now||start)-start)/1000/period()),r=60+L*65,x=150+r*Math.sin(a),y=10+r*Math.cos(a);
+    $("rod").setAttribute("x2",x);$("rod").setAttribute("y2",y);$("bob").setAttribute("cx",x);$("bob").setAttribute("cy",y);
+    requestAnimationFrame(move);
+  })();
+ }},
+{name:"Light the bulb",
+ hello:"Fill the gap and close the switch. Can you light the bulb?",
+ build(s){
+  s.innerHTML='<h2>What lets electricity through?</h2><svg class="stage" viewBox="0 0 300 200" role="img" aria-label="Simple circuit with battery, bulb, switch and a gap"><path d="M40 90V40h85M175 40h85v50M260 130v40h-80M120 170H40v-40" fill="none" stroke="currentColor" stroke-width="4"/><circle id="bulb" cx="150" cy="40" r="25" fill="#888" style="transition:fill .4s,filter .4s"/><rect x="25" y="90" width="30" height="40" fill="#22c55e"/><text id="bn" x="40" y="116" text-anchor="middle" fill="#000" font-weight="bold">1</text><text id="gap" x="150" y="192" text-anchor="middle" fill="currentColor">gap</text><line id="sw" x1="260" y1="90" x2="285" y2="118" stroke="#f59e0b" stroke-width="6"/></svg><p><b>Fill the gap with:</b></p><div class="row" id="c"></div><p><b>Batteries:</b></p><div class="row" id="n"></div><div class="row"><button type="button" id="on" aria-pressed="false">Close the switch</button></div>';
+  let item=null,n=1,on=false;
+  function update(){
+    const lit=on&&item&&item.ok,b=$("bulb");
+    b.style.fill=lit?["#fde68a","#fcd34d","#fbbf24"][n-1]:"#888";
+    b.style.filter=lit?`drop-shadow(0 0 ${n*8}px #fbbf24)`:"none";
+    $("sw").setAttribute("x2",on?260:285);$("sw").setAttribute("y2",on?130:118);
+    say(!item?"First choose something for the gap.":!on?"Now close the switch.":lit?"It shines! "+item.name+" conducts electricity."+(n>1?" More batteries, brighter bulb.":""):"No light. "+item.name+" does not let electricity through.");
+  }
+  choices($("c"),[{name:"Copper coin",ok:true},{name:"Metal paperclip",ok:true},{name:"Plastic spoon",ok:false},{name:"Dry wood",ok:false}],x=>{item=x;$("gap").textContent=x.name;update()});
+  choices($("n"),[{name:"1"},{name:"2"},{name:"3"}],(x,i)=>{n=i+1;$("bn").textContent=n;update()});
+  $("n").firstChild.setAttribute("aria-pressed","true");
+  $("on").onclick=()=>{on=!on;$("on").setAttribute("aria-pressed",on);$("on").textContent=on?"Open the switch":"Close the switch";update()};
+ }}
+];
+
+choices($("tabs"),experiments,x=>{
+  const old=$("stage"),s=document.createElement("section");s.id="stage";old.replaceWith(s);
+  x.build(s);say(x.hello);
+});
+$("tabs").firstChild.click();
+</script>
+</body>
+</html>
